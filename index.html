@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Physical Design Intern Handbook — Complete RTL-to-GDSII Guide</title>
+  <meta name="description" content="A comprehensive, beginner-friendly yet technically complete handbook for ASIC Physical Design interns: RTL-to-GDSII flow, STA, floorplanning, CTS, routing, DRC/LVS, Tcl scripting, interactive calculators, and interview prep." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Mobile & Global Header -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menuToggle" class="icon-btn mobile-only" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <a href="#overview" class="brand">
+        <span class="brand-chip" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+            <path d="M9 1v5M15 1v5M9 18v5M15 18v5M1 9h5M1 15h5M18 9h5M18 15h5"></path>
+          </svg>
+        </span>
+        <div>
+          <span class="brand-title">PD Intern Handbook</span>
+          <span class="brand-sub">RTL-to-GDSII Complete Field Guide</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="topbar-search">
+      <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="search" id="globalSearch" placeholder="Search concepts, acronyms (WNS, LEF, CTS), or Tcl commands..." autocomplete="off" />
+      <kbd class="shortcut-hint">/</kbd>
+      <div id="searchResults" class="search-dropdown hidden" role="listbox"></div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="progress-pill" title="Your learning & checklist progress">
+        <span class="progress-dot"></span>
+        <span id="headerProgressText">0% Ready</span>
+      </div>
+      <button id="themeToggle" class="icon-btn" aria-label="Toggle dark and light theme" title="Switch theme">
+        <svg id="sunIcon" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg id="moonIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Sticky Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-inner">
+        <div class="nav-group">
+          <div class="nav-group-label">1. Foundations</div>
+          <a href="#overview" class="nav-link active">01. What is Physical Design?</a>
+          <a href="#intern-life" class="nav-link">02. Your Role as a PD Intern</a>
+          <a href="#physics" class="nav-link">03. VLSI &amp; Silicon Physics</a>
+          <a href="#files" class="nav-link">04. Input Files &amp; Formats</a>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">2. The RTL-to-GDSII Flow</div>
+          <a href="#flow-explorer" class="nav-link">05. Interactive Flow Map</a>
+          <a href="#floorplan-power" class="nav-link">06. Floorplan &amp; Power Grid</a>
+          <a href="#placement-cts" class="nav-link">07. Placement &amp; CTS</a>
+          <a href="#routing-pv" class="nav-link">08. Routing, SI &amp; Signoff PV</a>
+          <a href="#sta-eco" class="nav-link">09. Timing (STA) &amp; ECOs</a>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">3. Tools, Prep &amp; Launch</div>
+          <a href="#tools-tcl" class="nav-link">10. EDA Tools, Tcl &amp; Scripts</a>
+          <a href="#interview-prep" class="nav-link">11. Interview Q&amp;A &amp; Quiz</a>
+          <a href="#glossary" class="nav-link">12. Glossary &amp; Checklist</a>
+          <a href="#github-hosting" class="nav-link">13. Host on GitHub Pages</a>
+        </div>
+      </div>
+    </aside>
+
+    <div id="sidebarOverlay" class="sidebar-overlay hidden"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- SECTION 1: HERO & OVERVIEW -->
+      <section id="overview" class="section hero-section">
+        <div class="hero-badge">Complete ASIC Backend Engineering Guide • Zero Jargon Left Unexplained</div>
+        <h1>Everything You Need to Know for Your <span class="gradient-text">Physical Design</span> Internship</h1>
+        <p class="hero-lead">
+          Welcome to the bridge between software-like hardware code and real, manufactured silicon chips.
+          Whether you are about to start your first day on a Physical Design (PD) team or preparing for onboarding and interviews,
+          this handbook explains every single file, stage, physics concept, tool command, and debugging skill in plain, practical language.
+        </p>
+
+        <div class="hero-cta-row">
+          <a href="#flow-explorer" class="btn btn-primary">Explore Interactive Flow</a>
+          <a href="#sta-eco" class="btn btn-secondary">Try Timing Calculator</a>
+          <a href="#interview-prep" class="btn btn-ghost">Practice Interview Q&amp;A</a>
+        </div>
+
+        <div class="analogy-card">
+          <div class="analogy-icon">🏙️</div>
+          <div>
+            <h3>The City-Planning Analogy (Read This First!)</h3>
+            <p>
+              Imagine a software architect writes a blueprint describing how a city should function: <em>"We need 10,000 houses, 50 schools, 3 power plants, and everyone must reach school within 15 minutes."</em> That functional blueprint is <strong>RTL (Verilog/SystemVerilog)</strong>.
+              <br><br>
+              <strong>Physical Design is the Civil &amp; Urban Engineering of that city</strong> on a tiny piece of silicon (measured in millimeters, with streets measured in nanometers!). You decide:
+            </p>
+            <ul class="clean-list">
+              <li><strong>Floorplanning:</strong> Where do the city borders, highways, and giant buildings (Memory/IP Macros) go?</li>
+              <li><strong>Power Planning:</strong> How do we lay out high-voltage power lines so no neighborhood suffers a brownout (<em>IR Drop</em>)?</li>
+              <li><strong>Placement:</strong> Which exact block does every house and shop (<em>Standard Cells</em>) sit on so commutes are short and streets aren't jammed (<em>Congestion</em>)?</li>
+              <li><strong>Clock Tree Synthesis (CTS):</strong> How do we build a city-wide bell system so every citizen hears the exact same tick at the exact same nanosecond (<em>Zero Skew</em>)?</li>
+              <li><strong>Routing:</strong> How do we pave multi-layer bridges and roads (<em>Metal Layers M1–M10+</em>) connecting millions of pins without cars crashing (<em>DRC Shorts/Spacing</em>)?</li>
+              <li><strong>Signoff:</strong> Inspecting every inch for safety, electrical soundness, timing deadlines, and manufacturability before sending the final blueprints (<em>GDSII</em>) to the factory (<em>Foundry</em>).</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Where PD sits in ASIC Flow -->
+        <h2 class="sub-heading">Where Does Physical Design Sit in the ASIC Flow?</h2>
+        <p>A modern System-on-Chip (SoC) goes through two broad worlds: <strong>Front-End (Logic)</strong> and <strong>Back-End (Physical)</strong>. Understanding who hands what to you—and who receives your work—immediately makes your daily conversations make sense.</p>
+
+        <div class="pipeline-strip">
+          <div class="pipe-box">
+            <span class="pipe-tag">Front-End</span>
+            <strong>1. Architecture &amp; RTL</strong>
+            <small>Spec → Verilog / SystemVerilog</small>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-box">
+            <span class="pipe-tag">Front-End</span>
+            <strong>2. Verification (DV)</strong>
+            <small>UVM / Simulation / Formal</small>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-box">
+            <span class="pipe-tag">Bridge</span>
+            <strong>3. Logic Synthesis</strong>
+            <small>RTL → Gate-Level Netlist (.v)</small>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-box pipe-highlight">
+            <span class="pipe-tag">YOUR ROLE</span>
+            <strong>4. Physical Design (PnR)</strong>
+            <small>Floorplan → Place → CTS → Route</small>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-box pipe-highlight">
+            <span class="pipe-tag">YOUR ROLE</span>
+            <strong>5. Signoff &amp; Verification</strong>
+            <small>STA, DRC, LVS, IR/EM → GDSII</small>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-box">
+            <span class="pipe-tag">Foundry</span>
+            <strong>6. Fabrication &amp; Packaging</strong>
+            <small>TSMC / Samsung / Intel → Silicon</small>
+          </div>
+        </div>
+
+        <!-- PPA Triangle -->
+        <h2 class="sub-heading">The Golden Law of PD: The PPA Triangle</h2>
+        <p>Every single decision you make as a PD engineer balances three competing goals. Improving one almost always stresses the other two:</p>
+        <div class="card-grid cols-3">
+          <div class="info-card accent-cyan">
+            <div class="card-header-row">
+              <span class="badge badge-cyan">Performance (Speed)</span>
+            </div>
+            <h4>How fast can the clock tick?</h4>
+            <p>Measured in Frequency (<em>F</em><sub>max</sub> = 1 / <em>T</em><sub>clk</sub>) and Timing Slack (WNS/TNS). Faster chips need faster (leakier) LVT/ULVT transistors, wider wires, upsized drivers, and shorter paths—which hurts Power and Area.</p>
+          </div>
+          <div class="info-card accent-amber">
+            <div class="card-header-row">
+              <span class="badge badge-amber">Power (Energy &amp; Heat)</span>
+            </div>
+            <h4>How much battery &amp; cooling does it need?</h4>
+            <p>Includes <strong>Dynamic Power</strong> (switching activity) and <strong>Static/Leakage Power</strong> (always leaking even when idle). Lowering power means using slower HVT cells, clock gating, lower voltage, or downsizing—which can hurt Performance.</p>
+          </div>
+          <div class="info-card accent-emerald">
+            <div class="card-header-row">
+              <span class="badge badge-emerald">Area (Die Cost)</span>
+            </div>
+            <h4>How small is the silicon footprint?</h4>
+            <p>Silicon wafers cost thousands of dollars each. Smaller blocks fit more dies per wafer and increase yield. Packing cells too tightly (high utilization) causes routing congestion and crosstalk—hurting Performance and manufacturability.</p>
+          </div>
+        </div>
+
+        <div class="callout callout-info">
+          <strong>Bonus Fourth Letter — Yield &amp; TAT (Turnaround Time):</strong> In real companies, people often say <strong>PPAY</strong> or <strong>PPAT</strong>. A chip with amazing PPA that fails manufacturing rules (DRC/DFM) or takes 6 months to close timing is useless. Your job is achieving target PPA <em>cleanly and predictably</em>.
+        </div>
+      </section>
+
+      <!-- SECTION 2: INTERN LIFE & EXPECTATIONS -->
+      <section id="intern-life" class="section">
+        <div class="section-header">
+          <span class="section-num">02</span>
+          <div>
+            <h2>Your Role as a Physical Design Intern</h2>
+            <p>What teams look like, what you will actually do day-to-day, and how to stand out for a full-time return offer.</p>
+          </div>
+        </div>
+
+        <h3>Different Sub-Teams Inside "Physical Design"</h3>
+        <p>Depending on the company (NVIDIA, AMD, Qualcomm, Apple, Broadcom, Intel, MediaTek, TI, startups, or design services), "PD" may be split into specialized tracks or combined into end-to-end block ownership:</p>
+
+        <div class="card-grid cols-2">
+          <div class="info-card">
+            <h4>1. Block-Level Implementation (PnR)</h4>
+            <p>You own a specific subsystem (e.g., an AI matrix engine, PCIe controller, CPU core, or memory controller) of 200k–5M+ instances. You run Floorplan → Place → CTS → Route, fix congestion, close timing, and hand off a clean block.</p>
+          </div>
+          <div class="info-card">
+            <h4>2. Top-Level / Full-Chip Integration</h4>
+            <p>Combines dozens of blocks + I/O pads + PLLs + bump arrays into the full die. Focuses on chip-level floorplan, feedthroughs, inter-block timing, top-level power grid, and final GDS assembly.</p>
+          </div>
+          <div class="info-card">
+            <h4>3. STA &amp; Timing Signoff</h4>
+            <p>Deep specialists in PrimeTime/Tempus across dozens of MMMC corners. Writes constraints (SDC), validates timing exceptions, generates ECO scripts to fix final setup/hold/noise violations.</p>
+          </div>
+          <div class="info-card">
+            <h4>4. Physical Verification (PV) / Power / CAD</h4>
+            <p>Focuses on Calibre/ICV DRC &amp; LVS signoff, IR drop/EM analysis (RedHawk/Voltus), or developing internal Tcl/Python automation flows and ML-based PPA predictors.</p>
+          </div>
+        </div>
+
+        <h3>Realistic 12-Week Internship Roadmap</h3>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot">W1–2</div>
+            <div class="timeline-body">
+              <h4>Onboarding, Linux &amp; Baseline Run</h4>
+              <p>Setting up SSH/VNC, LSF/Slurm job queues, Git/Perforce, and EDA licenses. Reading architecture docs. Running your mentor's existing flow on a small or medium block just to see every stage complete and learn where logs/reports live.</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot">W3–5</div>
+            <div class="timeline-body">
+              <h4>Guided Debugging &amp; Experiments</h4>
+              <p>Running experiments: <em>"Try lowering utilization from 72% to 65%,"</em> <em>"Move these two SRAMs apart and check congestion,"</em> or <em>"Write a Tcl script to list the top 50 worst endpoints grouped by clock."</em> Learning to read timing reports and GUI heatmaps.</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot">W6–9</div>
+            <div class="timeline-body">
+              <h4>Owning Your Core Project</h4>
+              <p>Taking ownership of a real block (or a meaningful automation/methodology project—like PPA sweeps, ECO automation, IR-aware placement, or closing a block cleanly through DRC/LVS/STA). Presenting weekly metrics tables to your mentor.</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot">W10–12</div>
+            <div class="timeline-body">
+              <h4>Signoff Polish &amp; Final Presentation</h4>
+              <p>Cleaning lingering violations, documenting your Tcl/Python scripts, summarizing before-vs-after PPA numbers (WNS, TNS, Area, Power, DRC count), and presenting your results to the broader team.</p>
+            </div>
+          </div>
+        </div>
+
+        <h3>How Senior PD Engineers Think (Intern Superpowers)</h3>
+        <div class="card-grid cols-2">
+          <div class="info-card accent-emerald">
+            <h4>Do This Every Day</h4>
+            <ul class="clean-list">
+              <li><strong>Always check the basics first:</strong> Before blaming the tool, check if inputs (netlist, SDC, UPF, LEF, Liberty) had warnings or errors in the log!</li>
+              <li><strong>Track numbers in a table:</strong> Keep a spreadsheet/Markdown log of every run: Run ID, What changed, WNS, TNS, Hold WNS, Cell Area, Utilization, Congestion %, DRC count, Runtime.</li>
+              <li><strong>Visualize in the GUI:</strong> Never debug blindly from text alone. Open the layout GUI, highlight failing timing paths, inspect macro orientation, flylines, and congestion maps.</li>
+              <li><strong>Ask "Why?" twice:</strong> Don't just ask "How do I fix this violation?" Come to your mentor saying: <em>"I noticed a -120ps setup violation between block A and SRAM_0. In the GUI the path detours around a macro channel. I'm thinking of adding a halo or adjusting macro spacing—does that make sense?"</em></li>
+            </ul>
+          </div>
+          <div class="info-card accent-rose">
+            <h4>Common Rookie Mistakes to Avoid</h4>
+            <ul class="clean-list">
+              <li><strong>Ignoring Hold time or DRC warnings early—or over-fixing Hold too early:</strong> Hold cannot be trusted before CTS because clock skew isn't real yet!</li>
+              <li><strong>Running 10 changes at once:</strong> If you change utilization, macro placement, and SDC in one run, you won't know what actually helped or hurt.</li>
+              <li><strong>Leaving huge jobs running without checking:</strong> A hung or misconfigured PnR job can burn 32 CPUs and expensive EDA licenses for 24 hours. Check logs after 5–10 minutes!</li>
+              <li><strong>Treating EDA tools like magic boxes:</strong> Tools follow your constraints. Garbage SDC in = garbage layout out.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: VLSI & PHYSICS FUNDAMENTALS -->
+      <section id="physics" class="section">
+        <div class="section-header">
+          <span class="section-num">03</span>
+          <div>
+            <h2>VLSI &amp; Silicon Physics Fundamentals</h2>
+            <p>Everything happening inside the transistors and copper wires that forces PD rules to exist.</p>
+          </div>
+        </div>
+
+        <h3>1. Inside a Standard Cell: CMOS, <em>V</em><sub>th</sub>, and Multi-Vt</h3>
+        <p>
+          Digital gates (NAND, NOR, Inverter, Flip-Flop) are built from <strong>PMOS</strong> (pull-up to <em>V</em><sub>DD</sub>) and <strong>NMOS</strong> (pull-down to <em>V</em><sub>SS</sub>/GND) transistors.
+          Each transistor has a <strong>Threshold Voltage (<em>V</em><sub>th</sub>)</strong>—the minimum gate voltage needed to turn it ON.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Vt Flavor</th>
+                <th>Threshold Voltage</th>
+                <th>Switching Speed</th>
+                <th>Leakage Power</th>
+                <th>Where PD Tools Use It</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>ULVT / SLVT</strong></td>
+                <td>Lowest <em>V</em><sub>th</sub></td>
+                <td>Fastest ⚡</td>
+                <td>Highest 🔥 (10x–50x vs HVT)</td>
+                <td>Only on critical setup-failing paths (keep &lt;5–15% of design!)</td>
+              </tr>
+              <tr>
+                <td><strong>LVT</strong></td>
+                <td>Low <em>V</em><sub>th</sub></td>
+                <td>Fast</td>
+                <td>High</td>
+                <td>Moderately tight timing paths</td>
+              </tr>
+              <tr>
+                <td><strong>SVT / RVT</strong></td>
+                <td>Standard/Regular <em>V</em><sub>th</sub></td>
+                <td>Balanced</td>
+                <td>Moderate</td>
+                <td>Default general logic</td>
+              </tr>
+              <tr>
+                <td><strong>HVT</strong></td>
+                <td>High <em>V</em><sub>th</sub></td>
+                <td>Slowest 🐢</td>
+                <td>Lowest ❄️</td>
+                <td>Non-critical paths with plenty of positive slack, and hold-fixing buffers</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>2. What Causes Delay? (Cell Delay + Net Delay)</h3>
+        <div class="card-grid cols-2">
+          <div class="info-card">
+            <h4>Cell (Gate) Delay</h4>
+            <p>Time it takes a gate's output to switch after its input switches. Primarily depends on two things stored in the <code>.lib</code> table:</p>
+            <ul class="clean-list">
+              <li><strong>Input Transition (Slew):</strong> A lazy, slow-rising input signal causes the next gate to switch slowly.</li>
+              <li><strong>Output Capacitive Load (<em>C</em><sub>load</sub>):</strong> Sum of wire capacitance + input pin capacitances of all fanout gates. Higher load = slower charging/discharging.</li>
+              <li><strong>Drive Strength (X1, X2, X4, X8):</strong> Larger transistors (X4, X8) push more current to drive heavy loads fast, at the cost of larger area and higher input pin capacitance.</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <h4>Net (Wire) Delay — Elmore Delay</h4>
+            <p>Real copper wires aren't ideal zero-resistance shorts. They have distributed Resistance (<em>R</em>) and Capacitance (<em>C</em>). Under the Elmore model:</p>
+            <div class="formula-box">
+              &tau;<sub>wire</sub> &approx; 0.69 &middot; <em>R</em><sub>wire</sub> &middot; <em>C</em><sub>wire</sub> &prop; <em>L</em><sup>2</sup>
+            </div>
+            <p><strong>Why <em>L</em><sup>2</sup> matters so much:</strong> Both <em>R</em> and <em>C</em> grow linearly with wire length <em>L</em>, so wire delay grows with the <em>square</em> of length! That is why PD inserts <strong>repeaters (buffers)</strong> on long wires—breaking one length-<em>L</em> wire into <em>N</em> segments reduces delay from <em>L</em><sup>2</sup> to linear <em>N</em> &middot; (<em>L</em>/<em>N</em>)<sup>2</sup> = <em>L</em><sup>2</sup>/<em>N</em>! Also, higher metal layers (M6–M10) are much thicker and wider, so they have far lower <em>R</em> than thin bottom layers (M1–M3).</p>
+          </div>
+        </div>
+
+        <h3>3. Power Consumption Breakdown</h3>
+        <div class="formula-box">
+          <em>P</em><sub>total</sub> = <em>P</em><sub>switching</sub> + <em>P</em><sub>short-circuit</sub> + <em>P</em><sub>leakage</sub> = (&alpha; &middot; <em>C</em><sub>L</sub> &middot; <em>V</em><sub>DD</sub><sup>2</sup> &middot; <em>f</em>) + <em>P</em><sub>sc</sub> + (<em>I</em><sub>leak</sub> &middot; <em>V</em><sub>DD</sub>)
+        </div>
+        <div class="card-grid cols-3">
+          <div class="info-card">
+            <h4>Dynamic Switching (&alpha; <em>C</em> <em>V</em><sup>2</sup> <em>f</em>)</h4>
+            <p>&alpha; = switching activity factor, <em>C</em><sub>L</sub> = load capacitance, <em>V</em><sub>DD</sub> = supply voltage, <em>f</em> = clock frequency. Notice <em>V</em><sub>DD</sub><sup>2</sup>! Lowering voltage slightly slashes power dramatically. Clock nets have &alpha; = 2 (rising + falling every cycle), often eating 30–50% of total chip dynamic power!</p>
+          </div>
+          <div class="info-card">
+            <h4>Short-Circuit (Internal) Power</h4>
+            <p>During a transition, for a brief instant both PMOS and NMOS are partially ON, creating a direct current path from <em>V</em><sub>DD</sub> to GND. Bad (slow) input slews dramatically increase short-circuit power!</p>
+          </div>
+          <div class="info-card">
+            <h4>Static (Leakage) Power</h4>
+            <p>Current still trickles through "OFF" transistors (subthreshold leakage, gate oxide tunneling). Increases exponentially with temperature and smaller <em>V</em><sub>th</sub>. Managed via HVT swapping and Power Gating.</p>
+          </div>
+        </div>
+
+        <h3>4. Critical Physical Phenomena Every PD Engineer Must Know</h3>
+        <div class="accordion-list">
+          <details class="concept-detail" open>
+            <summary><strong>Latch-Up &amp; Well Taps</strong> — Why tapping the substrate saves the chip from frying</summary>
+            <div class="detail-body">
+              <p>Inside CMOS, adjacent PMOS (in N-well) and NMOS (in P-substrate) inadvertently form parasitic PNP and NPN bipolar transistors creating a thyristor (PNPN). Noise or ESD can trigger this loop into a low-resistance short circuit between <em>V</em><sub>DD</sub> and GND—permanently destroying the chip (<em>Latch-up</em>).</p>
+              <p><strong>PD Fix:</strong> Place <strong>Well Tap cells</strong> (connecting N-well to <em>V</em><sub>DD</sub> and P-substrate to <em>V</em><sub>SS</sub>) in a regular checkerboard grid every fixed distance (e.g., every 20–40&micro;m as required by Foundry DRC) to keep substrate resistance low and prevent parasitic turn-on.</p>
+            </div>
+          </details>
+
+          <details class="concept-detail">
+            <summary><strong>Antenna Effect (Plasma-Induced Gate Oxide Damage)</strong> — Fabrication static electricity</summary>
+            <div class="detail-body">
+              <p>During wafer fabrication, metal layers are etched using charged plasma. If a huge long piece of metal (an "antenna") connects directly to a tiny transistor gate oxide before the upper metal layers bridge it to a protective drain/source diffusion, static charge builds up on that metal and punctures the fragile gate oxide!</p>
+              <p><strong>PD Fixes:</strong> (1) <strong>Layer Hopping (Metal Jumping):</strong> Break the long lower-layer wire and jump up to a higher metal layer right near the gate pin so the large metal segment isn't connected during lower-layer etching. (2) <strong>Antenna Diode:</strong> Insert a reverse-biased diode cell near the sink pin to safely bleed charge into the substrate.</p>
+            </div>
+          </details>
+
+          <details class="concept-detail">
+            <summary><strong>Crosstalk / Signal Integrity (SI)</strong> — Noisy neighbors on narrow streets</summary>
+            <div class="detail-body">
+              <p>In advanced nodes (16nm, 7nm, 5nm, 3nm), wires are tall and packed side-by-side, so lateral coupling capacitance (<em>C</em><sub>c</sub>) between neighbor nets dominates over capacitance to ground. When a strong neighbor net (<em>Aggressor</em>) switches fast, it injects noise into the target net (<em>Victim</em>):</p>
+              <ul class="clean-list">
+                <li><strong>Crosstalk Glitch (Noise):</strong> Victim is static (e.g., at 0) and aggressor spikes it high enough to flip a logic gate or latch.</li>
+                <li><strong>Crosstalk Delta Delay:</strong> Switching in the <em>opposite</em> direction doubles effective capacitance (Miller effect, &Delta;<em>t</em> slower &rarr; hurts <strong>Setup</strong>). Switching in the <em>same</em> direction speeds up the victim (&Delta;<em>t</em> faster &rarr; hurts <strong>Hold</strong>!).</li>
+              </ul>
+              <p><strong>PD Fixes:</strong> Increase wire spacing (NDRs), shield sensitive nets (like clocks) with <em>V</em><sub>SS</sub>/<em>V</em><sub>DD</sub> wires, upsize victim driver (holds line firmly), or downsize/slow down aggressor.</p>
+            </div>
+          </details>
+
+          <details class="concept-detail">
+            <summary><strong>Electromigration (EM)</strong> — Electron "wind" eroding copper wires</summary>
+            <div class="detail-body">
+              <p>High current density causes flowing electrons to physically collide with metal atoms and gradually push them downstream—creating <strong>voids</strong> (open circuits) behind and <strong>hillocks</strong> (short circuits) ahead over months/years of chip operation.</p>
+              <p><strong>PD Fixes:</strong> Widen power stripes and clock/high-toggle signal wires, use redundant/multi-cut vias, limit max transition/capacitance so output current stays safe, and avoid narrow single-via bottlenecks.</p>
+            </div>
+          </details>
+
+          <details class="concept-detail">
+            <summary><strong>IR Drop (Static &amp; Dynamic)</strong> — Supply voltage sagging under load</summary>
+            <div class="detail-body">
+              <p>Power grid metal has resistance <em>R</em>. When millions of gates switch simultaneously drawing current <em>I</em>, voltage drops by &Delta;<em>V</em> = <em>I</em> &middot; <em>R</em> (plus <em>L</em> &middot; <em>di</em>/<em>dt</em> inductive bounce). If 1.0V drops to 0.85V locally, transistors slow down drastically (causing timing failures in silicon even if STA passed!).</p>
+              <p><strong>PD Fixes:</strong> Stronger power mesh, denser via stacks, placing <strong>Decap cells</strong> (on-chip mini capacitors that supply instant local charge), and spreading apart simultaneous high-switching clusters (<em>hotspots</em>).</p>
+            </div>
+          </details>
+
+          <details class="concept-detail">
+            <summary><strong>Planar vs FinFET vs GAA (Nanosheet)</strong> — Why modern nodes behave differently</summary>
+            <div class="detail-body">
+              <p>Below 22nm, flat (planar) transistors leaked too much, so foundries moved to 3D <strong>FinFETs</strong> (gate wraps 3 sides of a vertical silicon fin) and now <strong>GAA / Nanosheets</strong> (gate wraps all 4 sides of horizontal ribbons). For PD, this means: fixed discrete transistor sizes ("fin quantization"), shorter cell heights (fewer tracks like 6T/7.5T), extremely tight M0/M1 pin access challenges, unidirectional routing rules (M2 only horizontal, M3 only vertical), and severe double/EUV patterning spacing rules.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- SECTION 4: INPUT FILES & COLLATERAL -->
+      <section id="files" class="section">
+        <div class="section-header">
+          <span class="section-num">04</span>
+          <div>
+            <h2>Every Input &amp; Output File Explained</h2>
+            <p>Never get lost when someone asks "Did you check the Tech LEF, CCS Lib, or MMMC view?"</p>
+          </div>
+        </div>
+
+        <div class="filter-pills" id="fileFilterPills">
+          <button class="pill active" data-filter="all">All Files</button>
+          <button class="pill" data-filter="logical">Logical &amp; Constraints</button>
+          <button class="pill" data-filter="library">Technology &amp; Libraries</button>
+          <button class="pill" data-filter="physical">Physical &amp; Signoff Outputs</button>
+        </div>
+
+        <div id="filesGrid" class="card-grid cols-2">
+          <!-- Populated dynamically from data.js for clean maintainability + searchability -->
+        </div>
+
+        <h3 class="sub-heading">Understanding PVT Corners &amp; MMMC (Multi-Mode Multi-Corner)</h3>
+        <p>Chips don't live in one ideal room-temperature lab. A single phone SoC must work at &minus;40&deg;C in winter and 125&deg;C under heavy gaming, with slight manufacturing variations and battery voltage droop. So PD runs <strong>MMMC</strong>—checking multiple operational <strong>Modes</strong> (Functional, Scan/Shift, Capture, Low-Power) across multiple <strong>PVT + RC Corners</strong>:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Corner Name</th>
+                <th>Process / Voltage / Temp</th>
+                <th>RC Extraction</th>
+                <th>Primary Check</th>
+                <th>Why?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>SSG / Worst (Slow)</strong></td>
+                <td>Slow P, Low <em>V</em><sub>DD</sub> (-10%), High Temp (125&deg;C)*</td>
+                <td>RCworst / Cworst</td>
+                <td><strong>Setup Timing</strong></td>
+                <td>Transistors &amp; wires are at their slowest → hardest to meet clock deadline.</td>
+              </tr>
+              <tr>
+                <td><strong>FFG / Best (Fast)</strong></td>
+                <td>Fast P, High <em>V</em><sub>DD</sub> (+10%), Low Temp (&minus;40&deg;C or 0&deg;C)</td>
+                <td>RCbest / Cbest</td>
+                <td><strong>Hold Timing</strong></td>
+                <td>Transistors &amp; wires are blazingly fast → data races through too early!</td>
+              </tr>
+              <tr>
+                <td><strong>TT (Typical)</strong></td>
+                <td>Nominal P, Nominal <em>V</em><sub>DD</sub>, 25&deg;C / 85&deg;C</td>
+                <td>Nominal</td>
+                <td>Nominal Power / Correlation</td>
+                <td>Baseline typical performance &amp; dynamic power estimation.</td>
+              </tr>
+              <tr>
+                <td><strong>ML / Leakage Corner</strong></td>
+                <td>Fast P, High <em>V</em><sub>DD</sub>, High Temp (125&deg;C)</td>
+                <td>Cbest/Typical</td>
+                <td><strong>Max Leakage Power</strong></td>
+                <td>Leakage grows exponentially with temperature and fast silicon!</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted-note">*<strong>Temperature Inversion Note:</strong> Below ~28nm/FinFET nodes at very low voltages, transistors actually run <em>slower</em> at &minus;40&deg;C than at 125&deg;C because threshold voltage rises faster than carrier mobility helps! So modern PD checks both SS @ &minus;40&deg;C and SS @ 125&deg;C for setup!</p>
+      </section>
+
+      <!-- SECTION 5: INTERACTIVE RTL-TO-GDSII FLOW EXPLORER -->
+      <section id="flow-explorer" class="section">
+        <div class="section-header">
+          <span class="section-num">05</span>
+          <div>
+            <h2>Interactive RTL-to-GDSII Flow Explorer</h2>
+            <p>Click any stage below to inspect its exact goal, inputs/outputs, visual chip layout, common failures, and commands.</p>
+          </div>
+        </div>
+
+        <div class="flow-stepper" id="flowStepper" role="tablist" aria-label="Physical Design Stages">
+          <!-- Populated by app.js -->
+        </div>
+
+        <div class="flow-panel" id="flowPanel">
+          <div class="flow-panel-visual">
+            <div class="canvas-label" id="flowVisualTitle">Stage Preview</div>
+            <div id="flowSvgContainer" class="flow-svg-box"></div>
+            <div class="visual-legend" id="flowVisualLegend"></div>
+          </div>
+          <div class="flow-panel-details" id="flowDetailsContainer">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 6: FLOORPLAN & POWER PLANNING -->
+      <section id="floorplan-power" class="section">
+        <div class="section-header">
+          <span class="section-num">06</span>
+          <div>
+            <h2>Floorplanning &amp; Power Planning Deep Dive</h2>
+            <p>A bad floorplan cannot be fixed by placement, CTS, or routing. Get this 80% right and the rest of the flow sings.</p>
+          </div>
+        </div>
+
+        <div class="card-grid cols-2">
+          <div class="info-card">
+            <h3>Golden Rules of Macro Placement</h3>
+            <ol class="clean-list">
+              <li><strong>Place macros on the periphery/edges:</strong> Keep the central core area open and contiguous for standard cells so logic isn't trapped in narrow canyons.</li>
+              <li><strong>Use Flylines (Connection Lines):</strong> Group macros that talk heavily to the same logic or I/O ports together, oriented with their pins facing <em>toward</em> the core logic.</li>
+              <li><strong>Always add Macro Halos (Keepout Margins):</strong> Prevent standard cells from hugging macro edges where macro pin access needs routing space and power rings sit.</li>
+              <li><strong>Calculate Channel Widths Properly:</strong> Never leave a tiny sliver between macros where neither cells nor routes fit. If two macros face each other with pins inside, ensure the channel is wide enough for all pins + power stripes!</li>
+              <li><strong>Add Routing &amp; Placement Blockages:</strong> Use <em>partial placement blockages</em> (e.g., max 40% density) in tight channels or near macro corners to stop congestion hotspots before placement begins.</li>
+            </ol>
+          </div>
+
+          <div class="info-card">
+            <h3>Physical-Only Cells (The Unsung Heroes)</h3>
+            <p>These cells aren't in your Verilog RTL—you insert them in PD to make silicon valid:</p>
+            <ul class="clean-list">
+              <li><strong>Endcap (Boundary) Cells:</strong> Placed at the left/right ends of every standard cell row and around macros to terminate N-well/implant layers cleanly and satisfy DRC.</li>
+              <li><strong>Well Tap Cells:</strong> Placed in a periodic grid across the core to tie N-well to <em>V</em><sub>DD</sub> and P-substrate to <em>V</em><sub>SS</sub>, preventing Latch-up.</li>
+              <li><strong>Tie-Hi / Tie-Lo Cells:</strong> Safely tie constant <code>1'b1</code> or <code>1'b0</code> inputs instead of wiring fragile transistor gates straight to noisy <em>V</em><sub>DD</sub>/<em>V</em><sub>SS</sub> power rails.</li>
+              <li><strong>Decap (Decoupling Capacitor) Cells:</strong> Local energy reservoirs placed in whitespace to absorb sudden current spikes and prevent dynamic IR drop.</li>
+              <li><strong>Spare Cells:</strong> Unconnected extra NAND/NOR/Flop cells sprinkled around the chip so late metal-only ECO bugs can be patched without changing transistor masks!</li>
+              <li><strong>Filler Cells:</strong> Added at the very end to fill remaining gaps in rows so wells and base layers are continuous.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Interactive Floorplan & Channel Calculator -->
+        <div class="interactive-widget">
+          <div class="widget-header">
+            <div>
+              <span class="badge badge-cyan">Interactive Tool</span>
+              <h3>Floorplan Area, Utilization &amp; Macro Channel Calculator</h3>
+            </div>
+            <p class="widget-sub">Experiment with block sizing and macro spacing rules used in real floorplanning.</p>
+          </div>
+          <div class="widget-grid">
+            <div class="widget-controls">
+              <div class="control-row">
+                <label for="calcStdArea">Total Standard Cell Area (&mu;m<sup>2</sup>): <strong id="valStdArea">250,000</strong></label>
+                <input type="range" id="calcStdArea" min="50000" max="1000000" step="10000" value="250000" />
+              </div>
+              <div class="control-row">
+                <label for="calcMacroArea">Total Macro (SRAM/IP) Area (&mu;m<sup>2</sup>): <strong id="valMacroArea">150,000</strong></label>
+                <input type="range" id="calcMacroArea" min="0" max="600000" step="10000" value="150000" />
+              </div>
+              <div class="control-row">
+                <label for="calcUtil">Target Core Utilization (%): <strong id="valUtil">68%</strong></label>
+                <input type="range" id="calcUtil" min="40" max="90" step="1" value="68" />
+              </div>
+              <div class="control-row">
+                <label for="calcAspect">Aspect Ratio (Height / Width): <strong id="valAspect">1.0</strong></label>
+                <input type="range" id="calcAspect" min="0.5" max="2.0" step="0.1" value="1.0" />
+              </div>
+              <hr class="divider" />
+              <div class="control-row">
+                <label for="calcChannelPins">Channel: Pins Facing Channel: <strong id="valChannelPins">128</strong></label>
+                <input type="range" id="calcChannelPins" min="16" max="512" step="16" value="128" />
+              </div>
+              <div class="control-row">
+                <label for="calcPitch">Routing Track Pitch (&mu;m): <strong id="valPitch">0.20</strong></label>
+                <input type="range" id="calcPitch" min="0.08" max="0.50" step="0.02" value="0.20" />
+              </div>
+              <div class="control-row">
+                <label for="calcLayers">Available Routing Layers in Channel: <strong id="valLayers">2</strong></label>
+                <input type="range" id="calcLayers" min="1" max="4" step="1" value="2" />
+              </div>
+            </div>
+
+            <div class="widget-outputs">
+              <div class="metric-tiles">
+                <div class="metric-tile">
+                  <span class="metric-label">Required Core Area</span>
+                  <strong class="metric-value" id="outCoreArea">588,235 µm²</strong>
+                </div>
+                <div class="metric-tile">
+                  <span class="metric-label">Core Dimensions (W × H)</span>
+                  <strong class="metric-value" id="outCoreDims">767 × 767 µm</strong>
+                </div>
+                <div class="metric-tile">
+                  <span class="metric-label">Effective StdCell Util (in non-macro area)</span>
+                  <strong class="metric-value" id="outStdUtil">57.0%</strong>
+                </div>
+                <div class="metric-tile">
+                  <span class="metric-label">Min Macro Channel Width</span>
+                  <strong class="metric-value" id="outChannelWidth">15.36 µm</strong>
+                </div>
+              </div>
+              <div class="callout" id="floorplanAdvice"></div>
+            </div>
+          </div>
+        </div>
+
+        <h3>Power Grid Architecture (How Power Reaches Every Transistor)</h3>
+        <p>Think of the Power Distribution Network (PDN) like plumbing: huge main water pipes at the top metal layers feeding medium neighborhood pipes, feeding tiny house taps at Metal 1:</p>
+        <div class="card-grid cols-4">
+          <div class="info-card">
+            <span class="badge badge-amber">Top Layers (M8–AP)</span>
+            <h4>Power Rings &amp; Bump/Pad Connections</h4>
+            <p>Thick metal loops circling the core and macros, receiving current directly from I/O pads or flip-chip C4 bumps.</p>
+          </div>
+          <div class="info-card">
+            <span class="badge badge-amber">Upper/Mid (M5–M7)</span>
+            <h4>Power Stripes / Mesh</h4>
+            <p>Orthogonal horizontal and vertical grid straps spanning across the entire core at regular pitch (e.g., every 20–50µm).</p>
+          </div>
+          <div class="info-card">
+            <span class="badge badge-amber">Via Stacks</span>
+            <h4>PG Via Arrays</h4>
+            <p>Multi-cut via pillars dropping straight down through M7→M6→...→M1 where <em>V</em><sub>DD</sub> and <em>V</em><sub>SS</sub> stripes intersect rails.</p>
+          </div>
+          <div class="info-card">
+            <span class="badge badge-amber">Bottom (M1/M2)</span>
+            <h4>Follow-Pin Rails</h4>
+            <p>Thin horizontal <em>V</em><sub>DD</sub>/<em>V</em><sub>SS</sub> rails running along the top and bottom edge of every standard cell row.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 7: PLACEMENT & CTS -->
+      <section id="placement-cts" class="section">
+        <div class="section-header">
+          <span class="section-num">07</span>
+          <div>
+            <h2>Placement &amp; Clock Tree Synthesis (CTS)</h2>
+            <p>Arranging millions of gates without traffic jams, then delivering a razor-sharp heartbeat to every flip-flop.</p>
+          </div>
+        </div>
+
+        <h3>Inside the Placement Stage</h3>
+        <div class="card-grid cols-3">
+          <div class="info-card">
+            <h4>1. Global &amp; Legal Placement</h4>
+            <p><strong>Global (Coarse) Placement</strong> spreads cells smoothly across the core to minimize Half-Perimeter Wirelength (HPWL) and congestion (cells may temporarily overlap). <strong>Legalization</strong> then snaps every cell onto valid discrete rows and sites with zero overlaps and legal N/S/FS/FN orientation.</p>
+          </div>
+          <div class="info-card">
+            <h4>2. HFNS &amp; Scan Reordering</h4>
+            <p><strong>High-Fanout Net Synthesis (HFNS)</strong> buffers massive non-clock nets like <code>reset</code> or <code>scan_enable</code> (which might drive 50,000 flops!). <strong>Scan Chain Reordering</strong> uses the <code>SCANDEF</code> file to reconnect test flip-flops in physical nearest-neighbor order—dramatically cutting routing congestion!</p>
+          </div>
+          <div class="info-card">
+            <h4>3. Placement Optimization</h4>
+            <p>Runs iterative <code>place_opt</code> transforms: <strong>Gate Sizing</strong> (X1→X4), <strong>VT Swapping</strong> (SVT→LVT on critical paths, LVT→HVT where slack is positive), <strong>Buffer Insertion</strong> on long nets, <strong>Pin Swapping</strong> (putting late signals on faster inner pins), and <strong>Cloning</strong> heavily loaded gates.</p>
+          </div>
+        </div>
+
+        <div class="callout callout-warn">
+          <strong>Debugging Congestion (One of Your Top Tasks as an Intern!):</strong>
+          Global Routing calculates GRC (Global Routing Cell) track supply vs demand. If demand &gt; supply, you have <strong>overflow (congestion)</strong>.
+          <ul class="clean-list">
+            <li><strong>High Cell Density Hotspot?</strong> Lower max utilization locally, add partial placement blockages, or spread high-fanout muxes/AOI cells using <em>cell padding / keepout margins</em>.</li>
+            <li><strong>High Pin Density Hotspot?</strong> Complex multi-input cells (like 4-input MUX or OAI22) packed together create pin access bottlenecks. Spread them with cell padding!</li>
+            <li><strong>Macro Channel Pinch?</strong> Move macros apart, rotate them, or place hard blockages in unroutable slivers.</li>
+          </ul>
+        </div>
+
+        <h3>Clock Tree Synthesis (CTS) — Everything You Need to Know</h3>
+        <p>Before CTS, clocks are <strong>ideal</strong> (0ps delay, 0ps skew, infinite drive strength). In real silicon, a single clock port cannot drive 100,000 flip-flops! CTS builds a balanced buffer/inverter tree from the clock root to every flop's clock pin (<em>sink</em>).</p>
+
+        <div class="card-grid cols-2">
+          <div class="info-card accent-cyan">
+            <h4>Key CTS Metrics &amp; Terminology</h4>
+            <ul class="clean-list">
+              <li><strong>Insertion Delay (Latency):</strong> Total time for a clock edge to travel from clock source to a flop's CK pin. Keep latency reasonable so OCV variation stays small!</li>
+              <li><strong>Clock Skew:</strong> Difference in arrival time between two communicating flops (<em>T</em><sub>skew</sub> = <em>T</em><sub>capture</sub> &minus; <em>T</em><sub>launch</sub>). <em>Local skew</em> (between talking flops) matters more than <em>Global skew</em>!</li>
+              <li><strong>Clock Jitter:</strong> Cycle-to-cycle variation from the PLL or power-supply noise. Included in SDC <code>set_clock_uncertainty</code>.</li>
+              <li><strong>Slew / Transition:</strong> Max rise/fall time allowed on clock nets (usually much tighter than data nets, e.g., 80–150ps, to reduce power and jitter).</li>
+              <li><strong>ICG (Integrated Clock Gating):</strong> Special clock gates placed early in the tree to turn off clocks to idle blocks—saving massive dynamic power.</li>
+            </ul>
+          </div>
+          <div class="info-card accent-cyan">
+            <h4>Special CTS Rules &amp; Best Practices</h4>
+            <ul class="clean-list">
+              <li><strong>Clock Inverters vs Buffers:</strong> Chains of balanced <em>clock inverters</em> (with symmetric rise/fall delay) self-correct duty-cycle distortion (50% high / 50% low), whereas chaining buffers accumulates duty-cycle distortion!</li>
+              <li><strong>NDRs (Non-Default Rules):</strong> Clock nets get <strong>2W2S</strong> (Double Width, Double Spacing) or similar NDRs on upper layers (M4–M7) to cut resistance, prevent EM, and avoid crosstalk.</li>
+              <li><strong>Clock Shielding:</strong> Flanking sensitive high-speed clock wires with grounded <em>V</em><sub>SS</sub> wires on both sides so noisy data signals cannot inject jitter.</li>
+              <li><strong>Useful Skew / CCD:</strong> Intentionally delaying a capture clock slightly (e.g., +40ps) to help a failing setup path, or pulling it earlier to fix hold—<em>Concurrent Clock and Data (CCD)</em> optimization!</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 8: ROUTING, SI & PHYSICAL VERIFICATION -->
+      <section id="routing-pv" class="section">
+        <div class="section-header">
+          <span class="section-num">08</span>
+          <div>
+            <h2>Routing, Signal Integrity &amp; Physical Verification Signoff</h2>
+            <p>Connecting every net in copper while satisfying hundreds of foundry manufacturing and electrical rules.</p>
+          </div>
+        </div>
+
+        <h3>The 4 Phases of Routing</h3>
+        <div class="card-grid cols-4">
+          <div class="info-card">
+            <span class="badge badge-cyan">Phase 1</span>
+            <h4>Global Routing</h4>
+            <p>Divides the chip into coarse GRC boxes and plans highway corridors for every net without drawing exact wire tracks. Detects routing bottlenecks fast.</p>
+          </div>
+          <div class="info-card">
+            <span class="badge badge-cyan">Phase 2</span>
+            <h4>Track Assignment</h4>
+            <p>Assigns long global wires onto specific metal routing tracks in each GRC, minimizing via count and parallel coupling overlap.</p>
+          </div>
+          <div class="info-card">
+            <span class="badge badge-cyan">Phase 3</span>
+            <h4>Detailed Routing</h4>
+            <p>Draws exact legal metal polygons and vias connecting every cell pin, obeying technology LEF pitch, width, spacing, and preferred layer direction (H/V).</p>
+          </div>
+          <div class="info-card">
+            <span class="badge badge-cyan">Phase 4</span>
+            <h4>Search &amp; Repair + DFM</h4>
+            <p>Iteratively rips up and reroutes remaining DRC shorts/spacing errors, swaps single vias for <strong>redundant multi-cut vias</strong> (boosts yield!), and fixes antenna violations.</p>
+          </div>
+        </div>
+
+        <h3>Signoff Checks Before Tape-Out (Zero Errors Allowed!)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Signoff Check</th>
+                <th>What It Verifies</th>
+                <th>Industry Tools</th>
+                <th>Common Violations &amp; Fixes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>DRC</strong><br><small>Design Rule Check</small></td>
+                <td>Geometry rules from foundry PDK: min width, min spacing, via enclosure, min area, end-of-line, metal density, notch.</td>
+                <td>Calibre DRC, IC Validator, Pegasus, Magic</td>
+                <td><em>Shorts/Spacing:</em> Rip-up/reroute, spread pins. <em>Min-area:</em> Extend stub. <em>Density:</em> Add dummy metal fill.</td>
+              </tr>
+              <tr>
+                <td><strong>LVS</strong><br><small>Layout vs Schematic</small></td>
+                <td>Compares extracted layout polygons/devices against the final Verilog netlist (must match 100%!).</td>
+                <td>Calibre LVS, IC Validator, Netgen</td>
+                <td><em>Opens:</em> Unconnected rail/pin. <em>Shorts:</em> PG/signal touching. <em>Missing stdcell GDS:</em> Check GDS merge path &amp; text labels.</td>
+              </tr>
+              <tr>
+                <td><strong>Antenna Check</strong></td>
+                <td>Ratio of exposed metal area to connected transistor gate oxide area at each metal layer during fabrication.</td>
+                <td>Calibre / PnR Router</td>
+                <td><em>Fix:</em> Layer-hop up near sink pin, or insert an Antenna Diode cell.</td>
+              </tr>
+              <tr>
+                <td><strong>ERC</strong><br><small>Electrical Rule Check</small></td>
+                <td>Floating gates, floating wells/substrates, shorted <em>V</em><sub>DD</sub>/<em>V</em><sub>SS</sub>, missing well taps, multi-driven nets.</td>
+                <td>Calibre PERC / LVS</td>
+                <td><em>Fix:</em> Insert missing tap cells, tie unused inputs with Tie-Hi/Tie-Lo.</td>
+              </tr>
+              <tr>
+                <td><strong>IR Drop &amp; EM</strong></td>
+                <td>Voltage drop across power grid (Static &amp; Dynamic) + current density limits in power &amp; signal wires.</td>
+                <td>Ansys RedHawk-SC, Cadence Voltus</td>
+                <td><em>Fix:</em> Thicken/add PG stripes, add via arrays, add decaps, spread high-toggle cells.</td>
+              </tr>
+              <tr>
+                <td><strong>LEC / Formal</strong><br><small>Logic Equivalence</small></td>
+                <td>Mathematically proves the final post-PD netlist is 100% functionally identical to Synthesis/RTL!</td>
+                <td>Cadence Conformal, Synopsys Formality</td>
+                <td><em>Fix:</em> Check scan/tie-cell constraints, naming rules, or accidental functional ECO bugs.</td>
+              </tr>
+              <tr>
+                <td><strong>STA Signoff</strong></td>
+                <td>Full MMMC timing across all corners with extracted <code>.spef</code>, SI crosstalk, and POCV/LVF variation.</td>
+                <td>Synopsys PrimeTime, Cadence Tempus, OpenSTA</td>
+                <td><em>Fix:</em> Generate timing ECOs (VT swap, size cell, insert hold buffer).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 9: TIMING (STA) & ECOs + INTERACTIVE CALCULATOR -->
+      <section id="sta-eco" class="section">
+        <div class="section-header">
+          <span class="section-num">09</span>
+          <div>
+            <h2>Static Timing Analysis (STA) &amp; ECO Masterclass</h2>
+            <p>Timing closure is the heartbeat of Physical Design. Master Setup, Hold, OCV, CPPR, and ECO fixes right here.</p>
+          </div>
+        </div>
+
+        <div class="card-grid cols-2">
+          <div class="info-card accent-cyan">
+            <h4>Setup Timing (Max Delay Check)</h4>
+            <p><strong>Question:</strong> Does data launched by FF1 at <em>t</em> = 0 arrive at FF2 <em>before</em> the next capture clock edge (<em>T</em><sub>clk</sub>) minus <em>T</em><sub>setup</sub>?</p>
+            <div class="formula-box">
+              <em>T</em><sub>launch</sub> + <em>T</em><sub>cq</sub> + <em>T</em><sub>comb</sub> &le; <em>T</em><sub>clk</sub> + <em>T</em><sub>capture</sub> &minus; <em>T</em><sub>setup</sub> &minus; <em>U</em><sub>setup</sub>
+            </div>
+            <p><strong>Setup Slack</strong> = Required Time &minus; Arrival Time. If negative, data is <strong>too slow</strong>.<br>
+            <strong>Key insight:</strong> Setup depends directly on Clock Period (<em>T</em><sub>clk</sub>). You <em>can</em> pass a setup failure by slowing down the clock frequency (though not in real signoff if target freq is fixed!).</p>
+          </div>
+          <div class="info-card accent-amber">
+            <h4>Hold Timing (Min Delay Check)</h4>
+            <p><strong>Question:</strong> Does new data launched by FF1 at the <em>same</em> clock edge stay away from FF2 until after <em>T</em><sub>hold</sub> has elapsed—so it doesn't corrupt the previous bit?</p>
+            <div class="formula-box">
+              <em>T</em><sub>launch</sub> + <em>T</em><sub>cq</sub> + <em>T</em><sub>comb</sub> &ge; <em>T</em><sub>capture</sub> + <em>T</em><sub>hold</sub> + <em>U</em><sub>hold</sub>
+            </div>
+            <p><strong>Hold Slack</strong> = Arrival Time &minus; Required Time. If negative, data is <strong>too fast</strong>!<br>
+            <strong>Critical insight:</strong> Notice <em>T</em><sub>clk</sub> is NOT in the Hold equation! Slowing down the clock will NEVER fix a hold violation—making hold failures <strong>fatal on silicon</strong>!</p>
+          </div>
+        </div>
+
+        <!-- Interactive Setup & Hold Calculator -->
+        <div class="interactive-widget">
+          <div class="widget-header">
+            <div>
+              <span class="badge badge-cyan">Interactive Lab</span>
+              <h3>Live Setup &amp; Hold Timing Calculator + Waveform</h3>
+            </div>
+            <p class="widget-sub">Slide the parameters to see how clock period, skew, combinational delay, and uncertainty impact Setup vs Hold slack in real time.</p>
+          </div>
+
+          <div class="widget-grid">
+            <div class="widget-controls">
+              <div class="control-row">
+                <label for="staPeriod">Clock Period <em>T</em><sub>clk</sub> (ns): <strong id="valStaPeriod">2.00 ns (500 MHz)</strong></label>
+                <input type="range" id="staPeriod" min="0.5" max="5.0" step="0.05" value="2.0" />
+              </div>
+              <div class="control-row">
+                <label for="staLaunch">Launch Clock Latency <em>T</em><sub>launch</sub> (ns): <strong id="valStaLaunch">0.45 ns</strong></label>
+                <input type="range" id="staLaunch" min="0.0" max="1.5" step="0.05" value="0.45" />
+              </div>
+              <div class="control-row">
+                <label for="staCapture">Capture Clock Latency <em>T</em><sub>capture</sub> (ns): <strong id="valStaCapture">0.50 ns</strong></label>
+                <input type="range" id="staCapture" min="0.0" max="1.5" step="0.05" value="0.50" />
+              </div>
+              <div class="control-row">
+                <label for="staTcq">Flop Clock-to-Q Delay <em>T</em><sub>cq</sub> (ns): <strong id="valStaTcq">0.15 ns</strong></label>
+                <input type="range" id="staTcq" min="0.05" max="0.50" step="0.01" value="0.15" />
+              </div>
+              <div class="control-row">
+                <label for="staComb">Combinational Data Delay <em>T</em><sub>comb</sub> (ns): <strong id="valStaComb">1.20 ns</strong></label>
+                <input type="range" id="staComb" min="0.0" max="4.0" step="0.05" value="1.20" />
+              </div>
+              <div class="control-row">
+                <label for="staSetup">FF2 <em>T</em><sub>setup</sub> / <em>T</em><sub>hold</sub> (ns): <strong id="valStaLib">0.10 / 0.08 ns</strong></label>
+                <div class="dual-range">
+                  <input type="range" id="staSetup" min="0.02" max="0.30" step="0.01" value="0.10" title="Setup time" />
+                  <input type="range" id="staHold" min="0.00" max="0.30" step="0.01" value="0.08" title="Hold time" />
+                </div>
+              </div>
+              <div class="control-row">
+                <label for="staUncert">Clock Uncertainty (Jitter/Margin) (ns): <strong id="valStaUncert">0.08 ns</strong></label>
+                <input type="range" id="staUncert" min="0.0" max="0.30" step="0.01" value="0.08" />
+              </div>
+            </div>
+
+            <div class="widget-outputs">
+              <div class="metric-tiles">
+                <div class="metric-tile" id="tileSetupSlack">
+                  <span class="metric-label">Setup Slack</span>
+                  <strong class="metric-value" id="outSetupSlack">+0.52 ns (MET)</strong>
+                </div>
+                <div class="metric-tile" id="tileHoldSlack">
+                  <span class="metric-label">Hold Slack</span>
+                  <strong class="metric-value" id="outHoldSlack">+0.69 ns (MET)</strong>
+                </div>
+                <div class="metric-tile">
+                  <span class="metric-label">Clock Skew (<em>T</em><sub>cap</sub> &minus; <em>T</em><sub>launch</sub>)</span>
+                  <strong class="metric-value" id="outSkew">+0.05 ns</strong>
+                </div>
+                <div class="metric-tile">
+                  <span class="metric-label">Max Achievable <em>F</em><sub>max</sub></span>
+                  <strong class="metric-value" id="outFmax">675.7 MHz</strong>
+                </div>
+              </div>
+
+              <div id="staWaveformSvg" class="sta-waveform-box"></div>
+              <div id="staDiagnostic" class="callout"></div>
+            </div>
+          </div>
+        </div>
+
+        <h3>Crucial STA Concepts: OCV, AOCV, POCV &amp; CPPR</h3>
+        <div class="card-grid cols-2">
+          <div class="info-card">
+            <h4>On-Chip Variation (OCV → AOCV → POCV)</h4>
+            <p>Even on the <em>same</em> die, two identical gates at different corners vary slightly in thickness and temperature. So STA models variation:</p>
+            <ul class="clean-list">
+              <li><strong>Flat OCV:</strong> Applies a fixed pessimistic derate to every cell (e.g., Launch path +10% slower, Capture clock path −10% faster for setup). Too pessimistic on deep paths!</li>
+              <li><strong>AOCV (Advanced OCV):</strong> Adjusts derate based on <strong>path depth</strong> (random variations partially cancel over many gates!) and <strong>physical distance</strong> between launch &amp; capture.</li>
+              <li><strong>POCV / LVF (Parametric OCV):</strong> Models each cell's delay as a statistical Gaussian distribution (&mu; &plusmn; 3&sigma;) using Liberty Variation Format (<code>.lvf</code>)—the modern industry standard at ≤16nm!</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <h4>CPPR / CRPR (Clock Reconvergence Pessimism Removal)</h4>
+            <p>Launch and capture clock paths share a <strong>common trunk</strong> from the clock source up to their split point (<em>Common Point</em>). Under OCV, the tool pessimistically makes the launch trunk slow (+10%) and the capture trunk fast (−10%) <em>at the exact same physical wires/buffers at the exact same moment</em>—which is physically impossible!</p>
+            <p><strong>CPPR</strong> detects that shared path and removes the artificial credit difference so you don't waste area/power over-fixing fake timing violations.</p>
+          </div>
+        </div>
+
+        <h3>Timing Metrics &amp; ECO Fixing Recipes</h3>
+        <div class="card-grid cols-2">
+          <div class="info-card">
+            <h4>Reading STA Reports Like a Pro</h4>
+            <ul class="clean-list">
+              <li><strong>WNS (Worst Negative Slack):</strong> The single worst failing path slack (e.g., `-0.145 ns`).</li>
+              <li><strong>TNS (Total Negative Slack):</strong> Sum of all negative slacks across every failing endpoint (tells you how widespread the problem is).</li>
+              <li><strong>NVP / FEP (Number of Violating Paths / Failing Endpoints):</strong> Count of failing endpoints.</li>
+              <li><strong>Path Groups:</strong> Always check timing separately per group: <code>reg2reg</code> (core logic), <code>in2reg</code>, <code>reg2out</code>, <code>in2out</code>, and <code>mem2reg</code> / <code>reg2mem</code>!</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <h4>ECO (Engineering Change Order) Playbook</h4>
+            <ul class="clean-list">
+              <li><strong>To Fix Setup (Speed up data):</strong> Swap SVT→LVT/ULVT (zero area/routing change!), upsize weak driver, replace long wire with buffer, push capture clock later (useful skew), or split high-fanout driver.</li>
+              <li><strong>To Fix Hold (Slow down data):</strong> Insert delay buffers/inverters near the capture flop, downsize fast cells, or swap LVT→HVT (saves leakage too!). <em>Watch out:</em> Ensure adding delay doesn't break Setup!</li>
+              <li><strong>Metal-Only ECO vs All-Layer ECO:</strong> Late in tape-out when base silicon masks (FEOL) are already frozen at the foundry, you can only change top metal routing (BEOL) to wire up pre-placed <strong>Spare Cells</strong>!</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 10: EDA TOOLS, TCL & SCRIPTING -->
+      <section id="tools-tcl" class="section">
+        <div class="section-header">
+          <span class="section-num">10</span>
+          <div>
+            <h2>EDA Tools, Tcl &amp; Scripting Cheat Sheet</h2>
+            <p>Every PD engineer lives in the Linux terminal, Tcl consoles, and Python/Awk scripts. Here is your day-one toolkit.</p>
+          </div>
+        </div>
+
+        <h3>Industry Tool Map (Who Makes What?)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Task / Domain</th>
+                <th>Synopsys</th>
+                <th>Cadence</th>
+                <th>Siemens EDA</th>
+                <th>Open Source (Practice Free!)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Logic Synthesis</strong></td>
+                <td>Design Compiler (DC) / Fusion Compiler</td>
+                <td>Genus</td>
+                <td>—</td>
+                <td>Yosys</td>
+              </tr>
+              <tr>
+                <td><strong>Place &amp; Route (PnR)</strong></td>
+                <td>IC Compiler II (ICC2) / Fusion Compiler</td>
+                <td>Innovus</td>
+                <td>Aprisa</td>
+                <td>OpenROAD / OpenLane2</td>
+              </tr>
+              <tr>
+                <td><strong>Static Timing (STA)</strong></td>
+                <td>PrimeTime (PT)</td>
+                <td>Tempus</td>
+                <td>—</td>
+                <td>OpenSTA</td>
+              </tr>
+              <tr>
+                <td><strong>RC Extraction</strong></td>
+                <td>StarRC</td>
+                <td>Quantus</td>
+                <td>Calibre xRC / xACT</td>
+                <td>OpenRCX</td>
+              </tr>
+              <tr>
+                <td><strong>DRC / LVS / PV</strong></td>
+                <td>IC Validator (ICV)</td>
+                <td>Pegasus / PVS</td>
+                <td>Calibre (Industry Gold Standard)</td>
+                <td>Magic / Netgen / KLayout</td>
+              </tr>
+              <tr>
+                <td><strong>Power / IR / EM</strong></td>
+                <td>PrimePower / RedHawk-SC (Ansys)</td>
+                <td>Voltus</td>
+                <td>—</td>
+                <td>PDNSim</td>
+              </tr>
+              <tr>
+                <td><strong>Formal Equivalence (LEC)</strong></td>
+                <td>Formality</td>
+                <td>Conformal LEC</td>
+                <td>—</td>
+                <td>Yosys Equiv / EQY</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Essential Tcl &amp; SDC Snippets for PD Interns</h3>
+        <div class="code-tabs">
+          <div class="tab-bar" role="tablist">
+            <button class="code-tab active" data-tab="tab-tcl">Tcl Querying &amp; Loops</button>
+            <button class="code-tab" data-tab="tab-sdc">Real SDC Constraints</button>
+            <button class="code-tab" data-tab="tab-eco">Sample Timing ECO Script</button>
+            <button class="code-tab" data-tab="tab-linux">Linux / Awk Report Parsing</button>
+          </div>
+
+          <div class="code-panel active" id="tab-tcl">
+            <div class="code-header">
+              <span>Querying cells, pins, nets &amp; timing attributes in ICC2 / Innovus / PrimeTime</span>
+              <button class="copy-btn" data-copy="code-tcl">Copy</button>
+            </div>
+            <pre><code id="code-tcl"># 1. Find all flip-flops inside a module and count them
+set my_flops [get_cells -hierarchical -filter "is_sequential == true &amp;&amp; full_name =~ u_alu/*"]
+puts "Total ALU flops: [sizeof_collection $my_flops]"
+
+# 2. Loop over a collection safely (NOTE: use foreach_in_collection, NOT standard Tcl foreach!)
+foreach_in_collection cell $my_flops {
+    set cname [get_attribute $cell full_name]
+    set ref   [get_attribute $cell ref_name]
+    set vt    [get_attribute $cell threshold_voltage_group]
+    puts "$cname -> $ref ($vt)"
+}
+
+# 3. Inspect the worst setup path and print its slack &amp; start/end points
+set paths [get_timing_paths -delay_type max -max_paths 5 -slack_lesser_than 0.0]
+foreach_in_collection p $paths {
+    set sp [get_attribute [get_attribute $p startpoint] full_name]
+    set ep [get_attribute [get_attribute $p endpoint] full_name]
+    set sl [get_attribute $p slack]
+    puts [format "SLACK: %7.3f ns | %s -> %s" $sl $sp $ep]
+}
+
+# 4. Find VT percentage breakdown across all leaf cells
+set all_cells [get_cells -hierarchical -filter "is_hierarchical == false"]
+set total     [sizeof_collection $all_cells]
+set ulvt      [sizeof_collection [filter_collection $all_cells "ref_name =~ *ULVT*"]]
+puts [format "ULVT Usage: %.2f%% (%d / %d)" [expr {100.0 * $ulvt / $total}] $ulvt $total]</code></pre>
+          </div>
+
+          <div class="code-panel" id="tab-sdc">
+            <div class="code-header">
+              <span>Clean SDC template — every line explained</span>
+              <button class="copy-btn" data-copy="code-sdc">Copy</button>
+            </div>
+            <pre><code id="code-sdc"># 1. Define main 500 MHz clock (2.0 ns period) on port 'clk_i'
+create_clock -name sys_clk -period 2.0 -waveform {0.0 1.0} [get_ports clk_i]
+
+# 2. Define a divided-by-2 generated clock from a flop Q pin
+create_generated_clock -name div2_clk \
+    -source [get_ports clk_i] \
+    -divide_by 2 [get_pins u_clk_div/q_reg/Q]
+
+# 3. Pre-CTS clock uncertainty (jitter + estimated skew + margin)
+set_clock_uncertainty -setup 0.15 [get_clocks sys_clk]
+set_clock_uncertainty -hold  0.05 [get_clocks sys_clk]
+
+# 4. Declare asynchronous clocks so tool doesn't try impossible timing between them
+set_clock_groups -asynchronous -group {sys_clk div2_clk} -group {spi_clk}
+
+# 5. External I/O budget (e.g., 40% of period used outside our block)
+set_input_delay  -clock sys_clk -max 0.8 [remove_from_collection [all_inputs] [get_ports clk_i]]
+set_input_delay  -clock sys_clk -min 0.2 [remove_from_collection [all_inputs] [get_ports clk_i]]
+set_output_delay -clock sys_clk -max 0.8 [all_outputs]
+set_output_delay -clock sys_clk -min 0.1 [all_outputs]
+
+# 6. Design Rule Constraints (max slew &amp; max fanout)
+set_max_transition 0.18 [current_design]
+set_max_fanout 24 [current_design]
+
+# 7. False path on async reset (or static config signals)
+set_false_path -from [get_ports rst_async_n]</code></pre>
+          </div>
+
+          <div class="code-panel" id="tab-eco">
+            <div class="code-header">
+              <span>Example Innovus / ICC2 / PrimeTime interactive ECO fixes</span>
+              <button class="copy-btn" data-copy="code-eco">Copy</button>
+            </div>
+            <pre><code id="code-eco"># --- Synopsys ICC2 / PrimeTime style ECO commands ---
+# Upsize a weak cell on a failing setup path (X1 -> X4)
+size_cell u_core/u_dec/U142 BUF_X4_LVT
+
+# Swap a non-critical cell from LVT to HVT to save leakage power
+size_cell u_core/u_alu/U881 NAND2_X2_HVT
+
+# Insert a hold delay buffer right before a failing flop D-pin
+insert_buffer [get_pins u_core/pipe_reg_0/D] DLY_BUF_X1_HVT -new_cell_names eco_hold_buf_01
+
+# --- Cadence Innovus style ECO equivalents ---
+# ecoChangeCell -inst u_core/u_dec/U142 -cell BUF_X4_LVT
+# ecoAddRepeater -term u_core/pipe_reg_0/D -cell DLY_BUF_X1_HVT -name eco_hold_buf_01
+
+# After physical ECOs, always legalize &amp; incrementally route!
+# ICC2: place_eco_cells -legalize_only ; route_eco
+# Innovus: ecoPlace ; ecoRoute</code></pre>
+          </div>
+
+          <div class="code-panel" id="tab-linux">
+            <div class="code-header">
+              <span>Fast Linux commands to inspect huge PnR logs &amp; timing reports</span>
+              <button class="copy-btn" data-copy="code-linux">Copy</button>
+            </div>
+            <pre><code id="code-linux"># 1. Find all errors &amp; critical warnings in a compressed PnR log
+zgrep -iE "error|fatal|critical" logs/route_opt.log.gz | head -n 40
+
+# 2. Extract summary slack values from a PrimeTime/OpenSTA timing report
+grep -E "Startpoint:|Endpoint:|slack \(" reports/setup.rpt | paste - - -
+
+# 3. Count DRC violation types from a Calibre DRC summary report
+awk '/^RULECHECK / {print $2, $NF}' calibre_drc.summary | sort -k2 -nr | head -n 20
+
+# 4. Monitor a running job's progress live
+tail -f logs/place_opt.log | grep --line-buffered -E "Iteration|WNS|TNS|Congestion"</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 11: INTERVIEW PREP & QUIZ -->
+      <section id="interview-prep" class="section">
+        <div class="section-header">
+          <span class="section-num">11</span>
+          <div>
+            <h2>Interview Q&amp;A Bank &amp; Self-Test Quiz</h2>
+            <p>32+ real Physical Design internship interview questions with crystal-clear answers, plus an interactive quiz to test yourself.</p>
+          </div>
+        </div>
+
+        <div class="mode-switch">
+          <button class="mode-btn active" id="btnModeQA">Study Q&amp;A Bank</button>
+          <button class="mode-btn" id="btnModeQuiz">Take Interactive Quiz</button>
+        </div>
+
+        <div id="qaContainer">
+          <div class="filter-pills" id="qaFilterPills">
+            <button class="pill active" data-topic="all">All Topics</button>
+            <button class="pill" data-topic="sta">Timing &amp; STA</button>
+            <button class="pill" data-topic="floorplan">Floorplan &amp; Power</button>
+            <button class="pill" data-topic="place_cts">Placement &amp; CTS</button>
+            <button class="pill" data-topic="route_pv">Routing, SI &amp; PV</button>
+            <button class="pill" data-topic="physics">VLSI &amp; Scripting</button>
+          </div>
+          <div id="qaList" class="accordion-list"></div>
+        </div>
+
+        <div id="quizContainer" class="hidden">
+          <div class="quiz-card" id="quizCard">
+            <!-- Dynamic Quiz UI -->
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 12: GLOSSARY & READINESS CHECKLIST -->
+      <section id="glossary" class="section">
+        <div class="section-header">
+          <span class="section-num">12</span>
+          <div>
+            <h2>PD Glossary &amp; Internship Readiness Checklist</h2>
+            <p>Quick-lookup dictionary of every acronym you'll hear in meetings, plus a progress checklist saved in your browser.</p>
+          </div>
+        </div>
+
+        <div class="split-tools">
+          <div class="glossary-box">
+            <div class="box-top">
+              <h3>Acronym &amp; Term Dictionary</h3>
+              <input type="search" id="glossarySearch" placeholder="Filter glossary (e.g., CPPR, LEF, Via)..." />
+            </div>
+            <div id="glossaryList" class="glossary-grid"></div>
+          </div>
+
+          <div class="checklist-box">
+            <div class="box-top">
+              <h3>Your PD Internship Readiness Checklist</h3>
+              <button id="resetChecklistBtn" class="btn-mini">Reset</button>
+            </div>
+            <div class="checklist-progress-bar">
+              <div id="checklistFill" class="checklist-fill"></div>
+            </div>
+            <p class="muted-note" id="checklistStatus">0 of 18 milestones completed</p>
+            <div id="checklistItems" class="checklist-items"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 13: HOST ON GITHUB PAGES -->
+      <section id="github-hosting" class="section">
+        <div class="section-header">
+          <span class="section-num">13</span>
+          <div>
+            <h2>How to Host This Website on GitHub Pages (Free Forever)</h2>
+            <p>This entire website is pure static HTML, CSS, and JavaScript—zero servers, zero build steps, ready to publish in 2 minutes.</p>
+          </div>
+        </div>
+
+        <div class="card-grid cols-2">
+          <div class="info-card">
+            <h4>Option A: GitHub Web Upload (Fastest — No Git CLI Needed)</h4>
+            <ol class="clean-list">
+              <li>Sign in to <a href="https://github.com" target="_blank" rel="noopener">GitHub.com</a> and click <strong>New repository</strong> (e.g., name it <code>pd-internship-guide</code>, set to <strong>Public</strong>).</li>
+              <li>Click <strong>uploading an existing file</strong> and drag all files inside the <code>pd-internship-guide/</code> folder (<code>index.html</code>, <code>styles.css</code>, <code>data.js</code>, <code>app.js</code>, <code>README.md</code>) into the repo root, then click <strong>Commit changes</strong>.</li>
+              <li>Go to <strong>Settings → Pages</strong> in your repository.</li>
+              <li>Under <strong>Build and deployment → Source</strong>, choose <strong>Deploy from a branch</strong>, select <code>main</code> and folder <code>/ (root)</code>, then click <strong>Save</strong>.</li>
+              <li>Wait ~60 seconds and refresh! Your live URL will appear at:<br><code>https://&lt;your-username&gt;.github.io/pd-internship-guide/</code></li>
+            </ol>
+          </div>
+          <div class="info-card">
+            <h4>Option B: Push via Git Command Line</h4>
+            <pre><code id="code-git">cd pd-internship-guide
+git init
+git add .
+git commit -m "Add complete Physical Design internship guide"
+git branch -M main
+git remote add origin https://github.com/&lt;your-username&gt;/pd-internship-guide.git
+git push -u origin main</code></pre>
+            <p style="margin-top:0.75rem;">Then enable <strong>Settings → Pages → Branch: main / (root)</strong>. Tip: If you also want to practice real open-source Physical Design on GitHub, check out <strong>OpenROAD / OpenLane2</strong> and <strong>Sky130 PDK</strong>!</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <p>Built for aspiring ASIC Physical Design engineers • Pure static HTML/CSS/JS ready for GitHub Pages.</p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
